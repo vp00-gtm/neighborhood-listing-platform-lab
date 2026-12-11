@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PropertyCard from "@/components/PropertyCard";
+import SponsorBanner from "@/components/SponsorBanner";
 import SearchFilters from "@/components/SearchFilters";
+import { readPropertiesResponse } from "@/data/property-response";
 import type { Property } from "@/types";
 
-interface PropertyExplorerProps {
-  properties: Property[];
-}
-
-export default function PropertyExplorer({
-  properties,
-}: PropertyExplorerProps) {
+export default function PropertyExplorer() {
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [cityDraft, setCityDraft] = useState("");
   const [rentDraft, setRentDraft] = useState<number | undefined>(undefined);
   const [appliedFilters, setAppliedFilters] = useState<{
@@ -19,6 +19,78 @@ export default function PropertyExplorer({
     maxRentUsd: number | undefined;
   }>({ city: "", maxRentUsd: undefined });
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProperties() {
+      setLoading(true);
+      setHasError(false);
+
+      try {
+        const response = await fetch("/api/properties", {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error("The listings request failed.");
+        }
+
+        const responseBody: unknown = await response.json();
+        setProperties(readPropertiesResponse(responseBody));
+      } catch {
+        if (!controller.signal.aborted) {
+          setHasError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadProperties();
+    return () => controller.abort();
+  }, [retryCount]);
+
+  if (loading) {
+    return (
+      <p role="status" className="mt-6 text-zinc-600 dark:text-zinc-300">
+        Loading approved property listings...
+      </p>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <div
+        role="alert"
+        className="mt-6 rounded-xl border border-red-300 bg-white p-5 text-zinc-700 dark:border-red-800 dark:bg-zinc-900 dark:text-zinc-200"
+      >
+        <p>Listings could not be loaded. Please try again.</p>
+        <button
+          type="button"
+          onClick={() => setRetryCount((count) => count + 1)}
+          className="mt-4 min-h-11 rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700 dark:bg-emerald-300 dark:text-zinc-950 dark:hover:bg-emerald-200"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (properties.length === 0) {
+    return (
+      <p
+        role="status"
+        className="mt-6 rounded-xl border border-zinc-200 bg-white p-5 text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200"
+      >
+        No approved property listings are available right now.
+      </p>
+    );
+  }
+
+  const featuredSponsor = properties.flatMap(
+    (property) => property.local_sponsors,
+  )[0];
   const cities = [
     ...new Set(properties.map((property) => property.address.city)),
   ].sort();
@@ -42,6 +114,11 @@ export default function PropertyExplorer({
 
   return (
     <>
+      {featuredSponsor && (
+        <div className="mb-8 mt-10 max-w-2xl">
+          <SponsorBanner sponsor={featuredSponsor} />
+        </div>
+      )}
       <SearchFilters
         cities={cities}
         city={cityDraft}

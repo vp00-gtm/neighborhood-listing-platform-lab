@@ -58,6 +58,10 @@ export function getPropertyRecordErrors(value: unknown): string[] {
   return formatErrors(recordErrors, "");
 }
 
+export function isPropertyRecord(value: unknown): value is Property {
+  return validatePropertyCollectionWithAjv({ properties: [value] });
+}
+
 export function assertValidPropertyCollection(
   value: unknown,
 ): Property[] {

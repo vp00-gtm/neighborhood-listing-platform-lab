@@ -1,6 +1,4 @@
 import PropertyExplorer from "@/components/PropertyExplorer";
-import { properties } from "@/data/properties";
-import SponsorBanner from "@/components/SponsorBanner";
 
 const features = [
   {
@@ -21,10 +19,6 @@ const features = [
 ];
 
 export default function Home() {
-  const featuredSponsor = properties.flatMap(
-    (property) => property.local_sponsors,
-  )[0];
-
   return (
     <main className="min-h-screen bg-zinc-50 px-6 py-16 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50 sm:px-10 sm:py-24">
       <div className="mx-auto w-full max-w-5xl">
@@ -58,12 +52,6 @@ export default function Home() {
           ))}
         </section>
 
-        {featuredSponsor && (
-          <div className="mt-12 max-w-2xl">
-            <SponsorBanner sponsor={featuredSponsor} />
-          </div>
-        )}
-
         <section aria-labelledby="listings-heading" className="mt-16">
           <h2 id="listings-heading" className="text-3xl font-semibold tracking-tight">
             Sample property listings
@@ -72,7 +60,7 @@ export default function Home() {
             Fictional demonstration data: these addresses, cities, prices, and
             original illustrations do not advertise real rentals.
           </p>
-          <PropertyExplorer properties={properties} />
+          <PropertyExplorer />
         </section>
       </div>
     </main>
