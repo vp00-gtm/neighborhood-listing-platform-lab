@@ -26,5 +26,6 @@ Available static checks passed: lint, TypeScript, and 11 unit tests. The
 migration, seed, RLS tests, and database integration tests were not run
 because Docker was unavailable.
 
-No database or RLS behavior has been personally verified. No commit or hosted
-database change has been made.
+No database or RLS behavior has been personally verified. No hosted database
+change was made. The implementation was committed as `5005380` and pushed to
+the `feature/database` branch.

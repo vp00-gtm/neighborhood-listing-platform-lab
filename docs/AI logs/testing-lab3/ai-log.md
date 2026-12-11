@@ -193,3 +193,30 @@ results do not claim that I completed a new browser or partner review.
 - **Screenshot:** I do not have a Google AI Studio screenshot saved in the
   project. If I need to submit one, I will save it as
   `docs/evidence/lab3/google-ai-studio-output.png`.
+
+## Lab 5 - database, security, and server routes
+
+I used ChatGPT to plan the Lab 5 implementation. The available prompt asked
+for a five-table database schema, migration, fictional seed data, RLS,
+server routes, UI states, security checks, and documentation. I did not use
+Gemini for Lab 5.
+
+ChatGPT suggested the `properties`, `sponsors`, `property_sponsors`,
+`profiles`, and `inquiries` tables; the many-to-many property-sponsor
+relationship; default-deny RLS; least-privilege grants; and server-only use
+of the Supabase service-role key. I reviewed and approved the schema and
+deletion behavior. I did not authorize any hosted or production database
+change.
+
+Copilot in VS Code assisted with implementation and documentation. I ran
+lint and TypeScript checks, ran all 11 unit tests, and checked the Git diff.
+Those static checks passed.
+
+Migration execution, seed execution, RLS tests, and database integration tests
+remain unverified because Docker Desktop was unavailable. No hosted or
+production database was modified.
+
+The implementation was committed as `5005380` on `feature/database` and pushed
+to GitHub. Next.js 16.5.1 was prepared separately and passed lint, TypeScript,
+all 11 unit tests, the production build, and a zero-vulnerability audit. The
+upgrade was not merged into the original Lab 5 checkout.
