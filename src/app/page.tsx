@@ -1,7 +1,4 @@
 import PropertyExplorer from "@/components/PropertyExplorer";
-import { properties } from "@/data/properties";
-import SponsorBanner from "@/components/SponsorBanner";
-import type { Sponsor } from "@/types";
 
 const features = [
   {
@@ -20,12 +17,6 @@ const features = [
       "Learn how voice assistance can make it easier to find information around the platform.",
   },
 ];
-
-const sponsor: Sponsor = {
-  id: "example-neighborhood-services",
-  businessName: "Example Neighborhood Services (Fictional Demo)",
-  websiteUrl: "https://example.com",
-};
 
 export default function Home() {
   return (
@@ -61,10 +52,6 @@ export default function Home() {
           ))}
         </section>
 
-        <div className="mt-12 max-w-2xl">
-          <SponsorBanner sponsor={sponsor} />
-        </div>
-
         <section aria-labelledby="listings-heading" className="mt-16">
           <h2 id="listings-heading" className="text-3xl font-semibold tracking-tight">
             Sample property listings
@@ -73,7 +60,7 @@ export default function Home() {
             Fictional demonstration data: these addresses, cities, prices, and
             original illustrations do not advertise real rentals.
           </p>
-          <PropertyExplorer properties={properties} />
+          <PropertyExplorer />
         </section>
       </div>
     </main>
