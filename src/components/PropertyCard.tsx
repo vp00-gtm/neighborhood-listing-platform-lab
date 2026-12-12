@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { PropertyCardProps } from "@/types";
+import { selectSponsor, toSponsorCandidate } from "@/lib/sponsor-selection";
 
 const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -14,6 +15,46 @@ const usd = new Intl.NumberFormat("en-US", {
 export default function PropertyCard({ property }: PropertyCardProps) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
+  const selection = selectSponsor(
+    {
+      placement: "property-card",
+      zipCode: property.zip_code,
+      latitude: property.latitude,
+      longitude: property.longitude,
+    },
+    property.local_sponsors.map(toSponsorCandidate),
+  );
+  const selectedSponsor =
+    property.local_sponsors.find(
+      (sponsor) => sponsor.sponsor_id === selection.sponsor?.sponsor_id,
+    ) ?? null;
+
+  useEffect(() => {
+    if (!expanded || !selectedSponsor) return;
+    const controller = new AbortController();
+    void fetch("/api/sponsor-impressions", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        sponsor_id: selectedSponsor.sponsor_id,
+        property_id: property.property_id,
+        placement: "property-card",
+      }),
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) {
+          console.error("Sponsor impression could not be recorded.");
+        }
+      })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        console.error("Sponsor impression could not be recorded.");
+      });
+    return () => controller.abort();
+  }, [expanded, property.property_id, selectedSponsor]);
 
   return (
     <article className="min-w-0 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
@@ -94,25 +135,18 @@ export default function PropertyCard({ property }: PropertyCardProps) {
               <p>No amenities are listed.</p>
             )}
           </div>
-          {property.local_sponsors.length > 0 && (
+          {selectedSponsor && (
             <div className="mt-3">
-              <h4 className="font-semibold text-zinc-950 dark:text-zinc-50">
-                Local sponsors
-              </h4>
-              <ul className="mt-1 list-inside list-disc">
-                {property.local_sponsors.map((sponsor) => (
-                  <li key={sponsor.sponsor_id}>
-                    <a
-                      className="underline underline-offset-2"
-                      href={sponsor.website_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {sponsor.business_name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <p className="font-semibold text-zinc-950 dark:text-zinc-50">
+                Sponsored
+              </p>
+              <a
+                className="mt-1 inline-block underline underline-offset-2"
+                href={`/api/sponsor-click/${encodeURIComponent(selectedSponsor.sponsor_id)}?placement=property-card&propertyId=${encodeURIComponent(property.property_id)}`}
+                rel="noopener noreferrer"
+              >
+                {selectedSponsor.business_name}
+              </a>
             </div>
           )}
           <p className="mt-3">

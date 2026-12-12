@@ -15,6 +15,8 @@ type PublicPropertyRow = Pick<
   | "city"
   | "state"
   | "zip_code"
+  | "latitude"
+  | "longitude"
   | "price"
   | "bedrooms"
   | "bathrooms"
@@ -45,6 +47,10 @@ type SponsorLoadResult =
   | InvalidDataFailure;
 
 function toProperty(row: PublicPropertyRow, sponsors: Sponsor[]): Property | null {
+  if ((row.latitude === null) !== (row.longitude === null)) {
+    return null;
+  }
+
   const property = {
     property_id: row.property_id,
     title: row.title,
@@ -53,6 +59,9 @@ function toProperty(row: PublicPropertyRow, sponsors: Sponsor[]): Property | nul
       city: row.city,
       state: row.state,
     },
+    ...(row.latitude !== null && row.longitude !== null
+      ? { latitude: row.latitude, longitude: row.longitude }
+      : {}),
     price: row.price,
     bedrooms: row.bedrooms,
     bathrooms: row.bathrooms,
@@ -99,7 +108,9 @@ async function loadSponsorsByProperty(
 
   const sponsorsResult = await supabase
     .from("sponsors")
-    .select("sponsor_id,business_name,website_url,business_category")
+    .select(
+      "sponsor_id,business_name,website_url,business_category,is_active,is_approved,placements,campaign_start_at,campaign_end_at,approved_zip_codes,approved_latitude,approved_longitude,geographic_radius_miles,priority",
+    )
     .in("sponsor_id", sponsorIds)
     .order("sponsor_id");
 
@@ -118,6 +129,16 @@ async function loadSponsorsByProperty(
       business_name: row.business_name,
       website_url: row.website_url,
       business_category: row.business_category,
+      is_approved: row.is_approved,
+      is_active: row.is_active,
+      placements: row.placements,
+      campaign_start_at: row.campaign_start_at,
+      campaign_end_at: row.campaign_end_at,
+      approved_zip_codes: row.approved_zip_codes,
+      approved_latitude: row.approved_latitude,
+      approved_longitude: row.approved_longitude,
+      geographic_radius_miles: row.geographic_radius_miles,
+      priority: row.priority,
     });
   }
 
@@ -145,7 +166,7 @@ export async function getApprovedListings(
   const propertiesResult = await supabase
     .from("properties")
     .select(
-      "property_id,title,street,city,state,zip_code,price,bedrooms,bathrooms,square_feet,amenities,image_path,image_alt,source_note",
+      "property_id,title,street,city,state,zip_code,latitude,longitude,price,bedrooms,bathrooms,square_feet,amenities,image_path,image_alt,source_note",
     )
     .eq("is_approved", true)
     .order("property_id");
@@ -199,7 +220,7 @@ export async function getListingForOwnerEdit(
   const propertyResult = await supabase
     .from("properties")
     .select(
-      "property_id,title,street,city,state,zip_code,price,bedrooms,bathrooms,square_feet,amenities,image_path,image_alt,source_note,owner_id,is_approved",
+      "property_id,title,street,city,state,zip_code,latitude,longitude,price,bedrooms,bathrooms,square_feet,amenities,image_path,image_alt,source_note,owner_id,is_approved",
     )
     .eq("property_id", propertyId)
     .maybeSingle();

@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "generate:types": "tsx scripts/generate-property-types.ts",
-    "test": "tsx --test tests/property-schema.test.ts tests/property-patch-validation.test.ts tests/property-response.test.ts",
+    "test": "tsx --test tests/property-schema.test.ts tests/property-patch-validation.test.ts tests/property-response.test.ts tests/sponsor-selection.test.ts",
     "validate:data": "tsx scripts/validate-properties.ts",
     "seed:local": "tsx scripts/seed-local-supabase.ts"
   },
@@ -17,7 +17,7 @@
     "@supabase/supabase-js": "^2.120.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "next": "16.4.3",
+    "next": "16.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },

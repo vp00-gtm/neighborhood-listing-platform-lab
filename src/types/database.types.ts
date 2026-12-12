@@ -17,6 +17,8 @@ type PropertyRow = {
   city: string;
   state: string;
   zip_code: string;
+  latitude: number | null;
+  longitude: number | null;
   price: number;
   bedrooms: number;
   bathrooms: number;
@@ -33,19 +35,35 @@ type PropertyRow = {
 
 type PropertyInsert = Omit<
   PropertyRow,
-  "created_at" | "updated_at" | "is_approved" | "owner_id"
+  | "created_at"
+  | "updated_at"
+  | "is_approved"
+  | "owner_id"
+  | "latitude"
+  | "longitude"
 > &
   Partial<
     Pick<
       PropertyRow,
-      "created_at" | "updated_at" | "is_approved" | "owner_id"
+      | "created_at"
+      | "updated_at"
+      | "is_approved"
+      | "owner_id"
+      | "latitude"
+      | "longitude"
     >
   >;
 
 type PropertyUpdate = Partial<
   Omit<
     PropertyRow,
-    "property_id" | "created_at" | "updated_at" | "is_approved" | "owner_id"
+    | "property_id"
+    | "created_at"
+    | "updated_at"
+    | "is_approved"
+    | "owner_id"
+    | "latitude"
+    | "longitude"
   >
 >;
 
@@ -55,6 +73,15 @@ type SponsorRow = {
   website_url: string;
   business_category: Sponsor["business_category"];
   is_active: boolean;
+  is_approved: boolean;
+  placements: ("home-banner" | "property-card")[];
+  campaign_start_at: string | null;
+  campaign_end_at: string | null;
+  approved_zip_codes: string[];
+  approved_latitude: number | null;
+  approved_longitude: number | null;
+  geographic_radius_miles: number;
+  priority: number;
   created_at: string;
   updated_at: string;
 };
@@ -63,7 +90,23 @@ type SponsorInsert = Omit<
   SponsorRow,
   "created_at" | "updated_at" | "is_active"
 > &
-  Partial<Pick<SponsorRow, "created_at" | "updated_at" | "is_active">>;
+  Partial<
+    Pick<
+      SponsorRow,
+      | "created_at"
+      | "updated_at"
+      | "is_active"
+      | "is_approved"
+      | "placements"
+      | "campaign_start_at"
+      | "campaign_end_at"
+      | "approved_zip_codes"
+      | "approved_latitude"
+      | "approved_longitude"
+      | "geographic_radius_miles"
+      | "priority"
+    >
+  >;
 
 type SponsorUpdate = Partial<
   Omit<SponsorRow, "sponsor_id" | "created_at" | "updated_at">

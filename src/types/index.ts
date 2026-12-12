@@ -10,7 +10,8 @@ export interface PropertyCardProps {
 }
 
 export interface SponsorBannerProps {
-  sponsor: Sponsor;
+  sponsor: Sponsor | null;
+  propertyId: string;
 }
 
 /**

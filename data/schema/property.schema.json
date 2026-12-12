@@ -90,6 +90,16 @@
           "type": "string",
           "pattern": "^\\d{5}$"
         },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
         "local_sponsors": {
           "type": "array",
           "items": {
@@ -127,6 +137,10 @@
         "image_alt",
         "source_note"
       ],
+      "dependentRequired": {
+        "latitude": ["longitude"],
+        "longitude": ["latitude"]
+      },
       "additionalProperties": false
     },
     "sponsor": {
@@ -155,7 +169,57 @@
             "food-and-drink",
             "home-services"
           ]
+        },
+        "is_approved": {
+          "type": "boolean"
+        },
+        "is_active": {
+          "type": "boolean"
+        },
+        "placements": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["home-banner", "property-card"]
+          }
+        },
+        "campaign_start_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "campaign_end_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "approved_zip_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{5}$"
+          }
+        },
+        "approved_latitude": {
+          "type": ["number", "null"],
+          "minimum": -90,
+          "maximum": 90
+        },
+        "approved_longitude": {
+          "type": ["number", "null"],
+          "minimum": -180,
+          "maximum": 180
+        },
+        "geographic_radius_miles": {
+          "type": "number",
+          "minimum": 0
+        },
+        "priority": {
+          "type": "integer"
         }
+      },
+      "dependentRequired": {
+        "approved_latitude": ["approved_longitude"],
+        "approved_longitude": ["approved_latitude"]
       },
       "required": [
         "sponsor_id",

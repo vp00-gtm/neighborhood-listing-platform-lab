@@ -6,6 +6,10 @@ import SponsorBanner from "@/components/SponsorBanner";
 import SearchFilters from "@/components/SearchFilters";
 import { readPropertiesResponse } from "@/data/property-response";
 import type { Property } from "@/types";
+import {
+  selectSponsor,
+  toSponsorCandidate,
+} from "@/lib/sponsor-selection";
 
 export default function PropertyExplorer() {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -88,9 +92,20 @@ export default function PropertyExplorer() {
     );
   }
 
-  const featuredSponsor = properties.flatMap(
-    (property) => property.local_sponsors,
-  )[0];
+  const contextProperty = properties[0];
+  const sponsorSelection = selectSponsor(
+    {
+      placement: "home-banner",
+      zipCode: contextProperty.zip_code,
+      latitude: contextProperty.latitude,
+      longitude: contextProperty.longitude,
+    },
+    contextProperty.local_sponsors.map(toSponsorCandidate),
+  );
+  const featuredSponsor =
+    contextProperty.local_sponsors.find(
+      (sponsor) => sponsor.sponsor_id === sponsorSelection.sponsor?.sponsor_id,
+    ) ?? null;
   const cities = [
     ...new Set(properties.map((property) => property.address.city)),
   ].sort();
@@ -114,11 +129,12 @@ export default function PropertyExplorer() {
 
   return (
     <>
-      {featuredSponsor && (
-        <div className="mb-8 mt-10 max-w-2xl">
-          <SponsorBanner sponsor={featuredSponsor} />
-        </div>
-      )}
+      <div className="mb-8 mt-10 max-w-2xl">
+        <SponsorBanner
+          sponsor={featuredSponsor}
+          propertyId={contextProperty.property_id}
+        />
+      </div>
       <SearchFilters
         cities={cities}
         city={cityDraft}

@@ -3,6 +3,9 @@ import { loadEnvConfig } from "@next/env";
 import { createClient } from "@supabase/supabase-js";
 import { assertValidPropertyCollection } from "@/data/property-validation";
 import propertySeed from "../data/seed/properties.json";
+import {
+  lab6SponsorSeedScenarios,
+} from "./lab6-sponsor-seed-data";
 import type { Database } from "@/types/database.types";
 import type { Property, Sponsor } from "@/types/property-schema.generated";
 
@@ -123,6 +126,8 @@ function toPropertyRow(property: Property, ownerId: string | null) {
     city: property.address.city,
     state: property.address.state,
     zip_code: property.zip_code,
+    latitude: property.latitude ?? null,
+    longitude: property.longitude ?? null,
     price: property.price,
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms,
@@ -184,6 +189,18 @@ async function seedLocalDatabase(): Promise<void> {
 
   for (const property of properties) {
     for (const sponsor of property.local_sponsors) {
+      if (sponsorById.has(sponsor.sponsor_id)) {
+        const existing = sponsorById.get(sponsor.sponsor_id);
+        if (
+          existing?.business_name !== sponsor.business_name ||
+          existing.website_url !== sponsor.website_url ||
+          existing.business_category !== sponsor.business_category
+        ) {
+          throw new Error(
+            `Local seed contains conflicting sponsor data for ${sponsor.sponsor_id}.`,
+          );
+        }
+      }
       sponsorById.set(sponsor.sponsor_id, sponsor);
       propertySponsorRows.push({
         property_id: property.property_id,
@@ -192,15 +209,70 @@ async function seedLocalDatabase(): Promise<void> {
     }
   }
 
-  const sponsorRows = [...sponsorById.values()].map((sponsor) => ({
+  const baseSponsorRows: Database["public"]["Tables"]["sponsors"]["Insert"][] = [
+    ...sponsorById.values(),
+  ].map((sponsor) => ({
     sponsor_id: sponsor.sponsor_id,
     business_name: sponsor.business_name,
     website_url: sponsor.website_url,
     business_category: sponsor.business_category,
+    is_approved: true,
+    is_active: true,
+    placements: ["home-banner", "property-card"],
+    campaign_start_at: new Date(Date.now() - 30 * 86_400_000).toISOString(),
+    campaign_end_at: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+    approved_zip_codes:
+      sponsor.sponsor_id === "clover-key-home-repair"
+        ? ["00001", "00003"]
+        : sponsor.sponsor_id === "moonbeam-garden-coop"
+          ? ["00001", "00002", "00005"]
+          : ["00004", "00005"],
+    approved_latitude: null,
+    approved_longitude: null,
+    geographic_radius_miles: 0,
+    priority:
+      sponsor.sponsor_id === "clover-key-home-repair"
+        ? 30
+        : sponsor.sponsor_id === "moonbeam-garden-coop"
+          ? 20
+          : 10,
   }));
+  const seededSponsorIds = new Set(
+    baseSponsorRows.map((sponsor) => sponsor.sponsor_id),
+  );
+  const seededPropertyIds = new Set(
+    properties.map((property) => property.property_id),
+  );
+  for (const scenario of lab6SponsorSeedScenarios) {
+    if (seededSponsorIds.has(scenario.sponsor_id)) {
+      throw new Error(
+        `Local seed contains a duplicate sponsor ID: ${scenario.sponsor_id}.`,
+      );
+    }
+    seededSponsorIds.add(scenario.sponsor_id);
+  }
+
+  const scenarioSponsorRows: Database["public"]["Tables"]["sponsors"]["Insert"][] =
+    lab6SponsorSeedScenarios.map((scenario) => {
+      const { property_id, ...sponsor } = scenario;
+      if (!seededPropertyIds.has(property_id)) {
+        throw new Error(
+          `Local seed scenario references an unknown property: ${property_id}.`,
+        );
+      }
+      return sponsor;
+    });
+  const sponsorRows = [...baseSponsorRows, ...scenarioSponsorRows];
+  const scenarioLinks: { property_id: string; sponsor_id: string }[] =
+    lab6SponsorSeedScenarios.map(({ property_id, sponsor_id }) => ({
+      property_id,
+      sponsor_id,
+    }));
+  propertySponsorRows.push(...scenarioLinks);
+
   const { error: sponsorsError } = await supabase
     .from("sponsors")
-    .upsert(sponsorRows, { onConflict: "sponsor_id", ignoreDuplicates: true });
+    .upsert(sponsorRows, { onConflict: "sponsor_id" });
   if (sponsorsError) {
     failAtStep("seeding fictional sponsors", sponsorsError);
   }
@@ -281,7 +353,7 @@ async function seedLocalDatabase(): Promise<void> {
     failAtStep("seeding fictional inquiries", inquiriesError);
   }
 
-  console.log("Local fictional Lab 5 demo data is ready.");
+  console.log("Local fictional Lab 5 and Lab 6 demo data is ready.");
 }
 
 seedLocalDatabase().catch((error: unknown) => {

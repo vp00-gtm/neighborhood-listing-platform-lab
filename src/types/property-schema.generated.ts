@@ -44,6 +44,8 @@ export interface Property {
     | "shared-garden"
   )[];
   zip_code: string;
+  latitude?: number;
+  longitude?: number;
   local_sponsors: Sponsor[];
   image_path: string;
   image_alt: string;
@@ -54,4 +56,14 @@ export interface Sponsor {
   business_name: string;
   website_url: string;
   business_category: "community-services" | "food-and-drink" | "home-services";
+  is_approved?: boolean;
+  is_active?: boolean;
+  placements?: ("home-banner" | "property-card")[];
+  campaign_start_at?: string | null;
+  campaign_end_at?: string | null;
+  approved_zip_codes?: string[];
+  approved_latitude?: number | null;
+  approved_longitude?: number | null;
+  geographic_radius_miles?: number;
+  priority?: number;
 }
