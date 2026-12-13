@@ -52,8 +52,8 @@ eligibility rules used to render the sponsor. It rejects:
 - Inactive or non-current campaigns.
 - Unsupported placements.
 - Unsafe schemes such as `javascript:` and `http:`.
-- Credentials, local/test-only hostnames, IPv6 literals, and private or
-  reserved IPv4 destinations.
+- Credentials, local/test-only hostnames, and all IPv4 or IPv6 literal
+  destinations.
 
 ## Impressions and privacy
 

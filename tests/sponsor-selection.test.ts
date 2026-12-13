@@ -307,6 +307,15 @@ test("redirect requires the selected, eligible sponsor and safe destination", ()
   );
   assert.equal(
     validateSponsorRedirect(
+      { ...approved, website_url: "https://8.8.8.8/" },
+      context,
+      true,
+      now,
+    ).ok,
+    false,
+  );
+  assert.equal(
+    validateSponsorRedirect(
       { ...approved, website_url: "https://[::1]/" },
       context,
       true,

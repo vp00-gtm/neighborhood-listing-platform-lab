@@ -13,44 +13,11 @@ export type RedirectValidationResult =
   | { ok: true; destination: string }
   | { ok: false; reason: "not-found" | "not-eligible" | "unsafe-url" };
 
-const blockedIpv4Ranges: readonly [number, number][] = [
-  [0x00000000, 8],
-  [0x0a000000, 8],
-  [0x64400000, 10],
-  [0x7f000000, 8],
-  [0xa9fe0000, 16],
-  [0xac100000, 12],
-  [0xc0000000, 24],
-  [0xc0000200, 24],
-  [0xc0586300, 24],
-  [0xc0a80000, 16],
-  [0xc6120000, 15],
-  [0xc6336400, 24],
-  [0xcb007100, 24],
-  [0xe0000000, 4],
-  [0xf0000000, 4],
-];
-
-function isBlockedIpv4Address(hostname: string): boolean {
-  if (isIP(hostname) !== 4) return false;
-
-  const octets = hostname.split(".").map(Number);
-  const address =
-    (((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>>
-      0);
-
-  return blockedIpv4Ranges.some(([network, prefix]) => {
-    const mask = (0xffffffff << (32 - prefix)) >>> 0;
-    return (address & mask) >>> 0 === (network & mask) >>> 0;
-  });
-}
-
 function isUnsafeHostname(hostname: string): boolean {
   const normalized = hostname.toLowerCase().replace(/\.$/, "");
   return (
     normalized.startsWith("[") ||
-    isIP(normalized) === 6 ||
-    isBlockedIpv4Address(normalized) ||
+    isIP(normalized) !== 0 ||
     normalized === "localhost" ||
     normalized.endsWith(".localhost") ||
     normalized.endsWith(".local") ||
